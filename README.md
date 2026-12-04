@@ -25,7 +25,7 @@ As anotações são escritas de forma informal e cada pessoa escreve de um jeito
 Requer Python 3.12.
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/ZeCarlos18/p0-ata-reuniao.git
 cd p0-ata-reuniao
 python -m venv .venv
 .venv\Scripts\activate
