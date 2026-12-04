@@ -1,0 +1,9 @@
+# Credenciais e configuração local (nunca versionar)
+.env
+
+# Ambiente virtual
+.venv/
+
+# Arquivos gerados pelo Python
+__pycache__/
+*.pyc
