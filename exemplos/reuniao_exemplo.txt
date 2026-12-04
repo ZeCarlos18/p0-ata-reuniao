@@ -1,0 +1,10 @@
+reunião do grupo do trabalho de eng. de software - 02/12
+presentes: Ana, Bruno, Carla, eu
+
+- professor mudou a entrega da parte 2 pra dia 15/12
+- ficou combinado que vamos usar Flask e não Django, Bruno já conhece
+- Ana vai montar o diagrama de casos de uso até sexta
+- Carla fica com o banco, mas não falou quando termina
+- eu fico de revisar o documento de requisitos
+- ninguém sabe ainda se precisa de testes automatizados, perguntar pro prof
+- próxima reunião quarta depois da aula

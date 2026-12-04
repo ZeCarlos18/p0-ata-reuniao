@@ -51,8 +51,8 @@ python main.py
 
 Cole as anotações e, ao terminar, digite `FIM` em uma linha sozinha.
 
-Também é possível ler as anotações de um arquivo:
+Também é possível ler as anotações de um arquivo de texto (UTF-8), passando o caminho como argumento:
 
 ```bash
-python main.py < exemplos/reuniao_exemplo.txt
+python main.py exemplos/reuniao_exemplo.txt
 ```
