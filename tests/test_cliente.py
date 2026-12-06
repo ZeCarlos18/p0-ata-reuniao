@@ -6,11 +6,10 @@ from unittest.mock import Mock, patch
 import requests
 
 from ata import cliente
-from ata.configuracao import Configuracao
 from ata.erros import ErroComunicacao, ErroConfiguracao, ErroCredencial, RespostaInvalida, ServicoIndisponivel
+from tests.auxiliares import CHAVE_FALSA, config_de_teste
 
-CHAVE_FALSA = "chave-falsa-de-teste"
-CONFIG = Configuracao(chave_api=CHAVE_FALSA, modelo="modelo-de-teste")
+CONFIG = config_de_teste()
 CORPO = {"model": "modelo-de-teste", "messages": []}
 
 
@@ -31,9 +30,14 @@ class TestChamarModelo(unittest.TestCase):
         cliente.chamar_modelo(CORPO, CONFIG)
         self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], f"Bearer {CHAVE_FALSA}")
 
+    def test_usa_o_timeout_configurado(self, post):
+        post.return_value = resposta_http(200)
+        cliente.chamar_modelo(CORPO, config_de_teste(timeout_segundos=5))
+        self.assertEqual(post.call_args.kwargs["timeout"], 5)
+
     def test_timeout(self, post):
         post.side_effect = requests.Timeout()
-        with self.assertRaisesRegex(ErroComunicacao, "não respondeu"):
+        with self.assertRaisesRegex(ErroComunicacao, "não respondeu em 60 segundos"):
             cliente.chamar_modelo(CORPO, CONFIG)
 
     def test_timeout_de_conexao_e_tratado_como_timeout(self, post):

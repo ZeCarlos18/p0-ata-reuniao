@@ -11,21 +11,18 @@ from ata.erros import (
     ServicoIndisponivel,
 )
 
-TEMPO_LIMITE = 60  # segundos
-
-
 def chamar_modelo(corpo, config):
     try:
         resposta = requests.post(
             config.url_api,
             headers={"Authorization": f"Bearer {config.chave_api}"},
             json=corpo,
-            timeout=TEMPO_LIMITE,
+            timeout=config.timeout_segundos,
         )
     # Timeout vem antes porque o timeout de conexão também é um ConnectionError
     except requests.Timeout:
         raise ErroComunicacao(
-            f"A Groq não respondeu em {TEMPO_LIMITE} segundos. Tente novamente em instantes."
+            f"A Groq não respondeu em {config.timeout_segundos:g} segundos. Tente novamente em instantes."
         ) from None
     except requests.ConnectionError:
         raise ErroComunicacao(
@@ -60,7 +57,7 @@ def tratar_erro_http(resposta, config):
     if status == 404:
         raise ErroConfiguracao(
             f"O modelo '{config.modelo}' não existe ou não está liberado para a sua conta. "
-            "Confira o valor de GROQ_MODEL no arquivo .env."
+            "Confira o valor de modelo.nome no config.toml."
         )
     if status == 413:
         raise EntradaInvalida("As anotações são grandes demais para uma única solicitação. Divida o texto em partes menores.")

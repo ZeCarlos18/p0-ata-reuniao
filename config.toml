@@ -1,0 +1,26 @@
+# Parâmetros do gerador de atas. Altere aqui sem mexer no código.
+# A chave de acesso NÃO fica neste arquivo: ela vai no .env, que não é versionado.
+
+[modelo]
+# Modelo da Groq. Modelos liberados para a sua conta: https://console.groq.com/docs/models
+nome = "openai/gpt-oss-120b"
+# De 0 a 2. Valores baixos deixam a ata mais fiel às anotações.
+temperatura = 0.2
+# Limite de tokens da resposta. Em modelos que raciocinam, inclui o raciocínio.
+max_tokens = 2048
+# Esforço de raciocínio: "low", "medium" ou "high".
+# Deixe "" para modelos que não raciocinam (o parâmetro não é enviado).
+esforco_raciocinio = "low"
+
+[execucao]
+# Tempo máximo de espera pela resposta da API.
+timeout_segundos = 60
+# Tamanho máximo das anotações. 15000 caracteres equivalem a cerca de 4 mil tokens,
+# o que mantém a solicitação dentro do limite por minuto da conta gratuita da Groq.
+limite_caracteres = 15000
+
+[log]
+# Caminho relativo à pasta do projeto.
+arquivo = "logs/execucoes.log"
+# DEBUG, INFO, WARNING ou ERROR.
+nivel = "INFO"

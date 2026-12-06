@@ -3,8 +3,10 @@
 import unittest
 from unittest.mock import patch
 
-from ata.entrada import LIMITE_CARACTERES, ler_do_terminal, validar_anotacoes
+from ata.entrada import ler_do_terminal, validar_anotacoes
 from ata.erros import EntradaInvalida
+
+LIMITE = 100
 
 
 class TestLerDoTerminal(unittest.TestCase):
@@ -26,16 +28,19 @@ class TestLerDoTerminal(unittest.TestCase):
 
 class TestValidarAnotacoes(unittest.TestCase):
     def test_remove_espacos_nas_pontas(self):
-        self.assertEqual(validar_anotacoes("  Ana fica com o slide  \n"), "Ana fica com o slide")
+        self.assertEqual(validar_anotacoes("  Ana fica com o slide  \n", LIMITE), "Ana fica com o slide")
 
     def test_entrada_vazia_e_bloqueada(self):
         for texto in ("", "   ", "\n\n\t"):
             with self.subTest(texto=texto), self.assertRaisesRegex(EntradaInvalida, "Nenhuma anotação"):
-                validar_anotacoes(texto)
+                validar_anotacoes(texto, LIMITE)
+
+    def test_texto_no_limite_e_aceito(self):
+        self.assertEqual(len(validar_anotacoes("x" * LIMITE, LIMITE)), LIMITE)
 
     def test_texto_acima_do_limite_e_bloqueado(self):
-        with self.assertRaisesRegex(EntradaInvalida, "limite"):
-            validar_anotacoes("x" * (LIMITE_CARACTERES + 1))
+        with self.assertRaisesRegex(EntradaInvalida, "limite é 100"):
+            validar_anotacoes("x" * (LIMITE + 1), LIMITE)
 
 
 if __name__ == "__main__":
