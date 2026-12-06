@@ -1,8 +1,12 @@
 """Captura e validação das anotações de reunião (terminal ou arquivo)."""
 
+import logging
+
 from ata.erros import EntradaInvalida
 
 PALAVRA_FIM = "FIM"
+
+log = logging.getLogger(__name__)
 
 
 def ler_do_terminal():
@@ -52,5 +56,7 @@ def validar_anotacoes(texto, limite_caracteres):
 def obter_anotacoes(argumentos, limite_caracteres):
     if len(argumentos) > 1:
         raise EntradaInvalida("Informe no máximo um arquivo. Uso: python main.py [arquivo.txt]")
-    texto = ler_do_arquivo(argumentos[0]) if argumentos else ler_do_terminal()
-    return validar_anotacoes(texto, limite_caracteres)
+    texto = validar_anotacoes(ler_do_arquivo(argumentos[0]) if argumentos else ler_do_terminal(), limite_caracteres)
+    # Só o tamanho é registrado: o texto tem nomes de pessoas
+    log.info("anotações recebidas | caracteres=%d | linhas=%d", len(texto), len(texto.splitlines()))
+    return texto

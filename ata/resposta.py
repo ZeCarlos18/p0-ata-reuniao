@@ -1,5 +1,7 @@
 """Tratamento da resposta do modelo: extração, limpeza e validação do formato da ata."""
 
+import logging
+
 from ata.erros import EntradaInvalida, RespostaInvalida
 from ata.solicitacao import MARCADOR_FORA_DO_ESCOPO
 
@@ -7,6 +9,8 @@ SECOES = ("DECISÕES", "TAREFAS", "PENDÊNCIAS")
 
 # Espaços e hífens tipográficos que o modelo às vezes usa e que alguns terminais não exibem
 SUBSTITUICOES = str.maketrans({" ": " ", " ": " ", "‑": "-"})
+
+log = logging.getLogger(__name__)
 
 
 def extrair_ata(dados):
@@ -17,6 +21,9 @@ def extrair_ata(dados):
     except (KeyError, IndexError, TypeError, AttributeError):
         raise RespostaInvalida("A resposta da Groq veio em um formato inesperado.") from None
 
+    log.info(
+        "resposta recebida | motivo_fim=%s | caracteres=%d", motivo_fim, len(texto) if isinstance(texto, str) else 0
+    )
     if motivo_fim == "length":
         raise RespostaInvalida(
             "A resposta foi interrompida por atingir o limite de tokens. Tente com anotações menores."

@@ -6,7 +6,8 @@ import sys
 def preparar_terminal():
     # Um caractere que o terminal não suporta vira "?" em vez de encerrar o programa
     for fluxo in (sys.stdout, sys.stderr):
-        fluxo.reconfigure(errors="replace")
+        if hasattr(fluxo, "reconfigure"):
+            fluxo.reconfigure(errors="replace")
 
 
 def informar(mensagem):
