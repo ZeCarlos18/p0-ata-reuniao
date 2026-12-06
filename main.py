@@ -3,16 +3,25 @@
 import sys
 
 from ata import cliente, configuracao, entrada, resposta, saida, solicitacao
+from ata.erros import ErroAplicacao
 
 
 def main(argumentos):
-    config = configuracao.carregar_configuracao()
-    anotacoes = entrada.obter_anotacoes(argumentos)
-    corpo = solicitacao.montar_solicitacao(anotacoes, config.modelo)
-    dados = cliente.chamar_modelo(corpo, config)
-    ata = resposta.extrair_ata(dados)
+    try:
+        config = configuracao.carregar_configuracao()
+        anotacoes = entrada.obter_anotacoes(argumentos)
+        corpo = solicitacao.montar_solicitacao(anotacoes, config.modelo)
+        dados = cliente.chamar_modelo(corpo, config)
+        ata = resposta.extrair_ata(dados)
+    except ErroAplicacao as erro:
+        saida.exibir_erro(str(erro))
+        return 1
+    except KeyboardInterrupt:
+        saida.exibir_erro("Execução cancelada pelo usuário.")
+        return 130
     saida.exibir_ata(ata)
+    return 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))
