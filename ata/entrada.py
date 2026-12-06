@@ -12,7 +12,8 @@ def ler_do_terminal():
     linhas = []
     while True:
         try:
-            linha = input()
+            # O PowerShell envia um BOM (﻿) no início do texto passado por pipe
+            linha = input().lstrip("﻿")
         except EOFError:
             break
         if linha.strip().upper() == PALAVRA_FIM:
