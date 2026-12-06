@@ -35,11 +35,13 @@ pip install -r requirements.txt
 ## Configuração
 
 1. Crie uma conta em <https://console.groq.com> e gere uma chave em **API Keys**.
-2. Na raiz do projeto, crie um arquivo `.env` com o conteúdo:
+2. Na raiz do projeto, copie o arquivo de exemplo:
 
+```bash
+copy .env.example .env
 ```
-GROQ_API_KEY=sua_chave_aqui
-```
+
+3. Abra o `.env` e troque `sua_chave_aqui` pela sua chave.
 
 O arquivo `.env` está no `.gitignore` e nunca deve ser versionado.
 
