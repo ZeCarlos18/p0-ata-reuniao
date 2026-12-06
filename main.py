@@ -7,7 +7,7 @@ import requests
 from dotenv import load_dotenv
 
 URL_API = "https://api.groq.com/openai/v1/chat/completions"
-MODELO = "llama-3.3-70b-versatile"
+MODELO = "openai/gpt-oss-120b"
 
 INSTRUCOES = """Você organiza anotações de reuniões de grupos de estudo e projetos em atas.
 Use somente as informações presentes nas anotações. Nunca invente nomes, datas, prazos ou decisões.
@@ -54,9 +54,10 @@ def gerar_ata(anotacoes, chave):
                 {"role": "user", "content": anotacoes},
             ],
             "temperature": 0.2,
-            "max_completion_tokens": 1024,
+            "max_completion_tokens": 2048,
+            "reasoning_effort": "low",
         },
-        timeout=30,
+        timeout=60,
     )
     resposta.raise_for_status()
     return resposta.json()["choices"][0]["message"]["content"]

@@ -17,7 +17,7 @@ As anotações são escritas de forma informal e cada pessoa escreve de um jeito
 ## LLM utilizado
 
 - **Provedor:** [Groq](https://console.groq.com) (camada gratuita), em substituição ao LLM institucional.
-- **Modelo:** `llama-3.3-70b-versatile`.
+- **Modelo:** `openai/gpt-oss-120b`, com `reasoning_effort` baixo (o modelo raciocina antes de responder; o esforço baixo reduz o consumo de tokens sem perda perceptível na ata).
 - **Acesso:** API REST `POST https://api.groq.com/openai/v1/chat/completions`, autenticada por chave de API.
 
 ## Instalação
