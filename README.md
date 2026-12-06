@@ -103,9 +103,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 copy .env.example .env
 ```
 
-3. Abra o `.env` e troque `sua_chave_aqui` pela sua chave.
+3. Abra o `.env` (por exemplo, com `notepad .env`) e troque `sua_chave_aqui` pela sua chave.
 
-O arquivo `.env` está no `.gitignore` e nunca deve ser versionado. Uma variável `GROQ_API_KEY` definida no terminal tem prioridade sobre o `.env`.
+Não crie o `.env` com redirecionamento no PowerShell 5.1 (`"GROQ_API_KEY=..." > .env`): ele grava o arquivo em UTF-16, que o programa recusa. O arquivo `.env` está no `.gitignore` e nunca deve ser versionado. Uma variável `GROQ_API_KEY` definida no terminal tem prioridade sobre o `.env`.
 
 ### Parâmetros (`config.toml`)
 
@@ -199,6 +199,7 @@ Todo erro previsto encerra o programa com uma mensagem explicativa e código de 
 | Arquivo inexistente, ilegível ou fora do UTF-8 | Explica o problema com o arquivo |
 | Anotações acima do limite de caracteres | Pede para dividir o texto |
 | Chave ausente ou com o valor de exemplo | Explica como configurar o `.env` |
+| `.env` salvo em UTF-16 | Pede para recriar o arquivo em UTF-8 |
 | `config.toml` ausente, com erro de sintaxe ou valor inválido | Indica o parâmetro com problema |
 | Chave recusada (HTTP 401/403) | Pede para conferir ou gerar outra chave |
 | Modelo inexistente ou sem acesso (HTTP 404) | Pede para conferir `modelo.nome` |
@@ -223,6 +224,8 @@ Cada execução é registrada em `logs/execucoes.log` (fora do Git). O log guard
 2026-12-06 11:01:06,581 | INFO | ata.main | execução concluída | resultado=sucesso
 ```
 
+O arquivo é gravado em UTF-8. No PowerShell 5.1, leia-o com `Get-Content logs\execucoes.log -Encoding UTF8`; sem o `-Encoding UTF8`, os acentos aparecem quebrados.
+
 ## Testes
 
 ### Testes automatizados (simulados)
@@ -236,7 +239,7 @@ python -m unittest -v
 | Arquivo | O que verifica |
 |---|---|
 | `tests/test_entrada.py` | Leitura até `FIM`, BOM do PowerShell, entrada vazia e limite de tamanho |
-| `tests/test_configuracao.py` | `config.toml` válido, chave ausente, arquivo ausente, erro de sintaxe, parâmetro faltando, tipo e faixa inválidos |
+| `tests/test_configuracao.py` | `config.toml` válido, chave ausente, arquivo ausente, erro de sintaxe, parâmetro faltando, tipo e faixa inválidos, `.env` com BOM e em UTF-16 |
 | `tests/test_solicitacao.py` | Parâmetros enviados ao modelo, separação entre instruções e anotações |
 | `tests/test_cliente.py` | Timeout, falha de conexão, HTTP 401/404/429/503/400, resposta sem JSON e que a chave não aparece nas mensagens |
 | `tests/test_resposta.py` | Ata válida, títulos em Markdown, resposta vazia, cortada, sem seções, formato inesperado e fora do escopo |

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ata.configuracao import ARQUIVO_CONFIG, carregar_configuracao
+from ata.configuracao import ARQUIVO_CONFIG, carregar_configuracao, ler_chave
 from ata.erros import ErroConfiguracao, ErroCredencial
 
 CHAVE = "chave-falsa-de-teste"
@@ -71,6 +71,26 @@ class TestCarregarConfiguracao(unittest.TestCase):
         for antigo, novo in casos:
             with self.subTest(novo=novo), self.assertRaisesRegex(ErroConfiguracao, "Valor inválido"):
                 self.carregar(self.alterado(antigo, novo))
+
+
+class TestArquivoEnv(unittest.TestCase):
+    """Lê um .env real em pasta temporária, nas codificações que o Windows costuma gerar."""
+
+    def ler_chave_de(self, conteudo, codificacao):
+        with tempfile.TemporaryDirectory() as pasta:
+            arquivo = Path(pasta) / ".env"
+            arquivo.write_text(conteudo, encoding=codificacao)
+            # patch.dict restaura o ambiente depois do teste; a chave real não interfere
+            with patch("ata.configuracao.ARQUIVO_ENV", arquivo), patch.dict(os.environ):
+                os.environ.pop("GROQ_API_KEY", None)
+                return ler_chave()
+
+    def test_env_em_utf8_com_bom_e_aceito(self):
+        self.assertEqual(self.ler_chave_de(f"GROQ_API_KEY={CHAVE}\n", "utf-8-sig"), CHAVE)
+
+    def test_env_em_utf16_gera_mensagem_clara(self):
+        with self.assertRaisesRegex(ErroConfiguracao, "não está em UTF-8"):
+            self.ler_chave_de(f"GROQ_API_KEY={CHAVE}\n", "utf-16")
 
 
 if __name__ == "__main__":

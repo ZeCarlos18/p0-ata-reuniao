@@ -17,6 +17,7 @@ from ata.erros import ErroConfiguracao, ErroCredencial
 URL_API = "https://api.groq.com/openai/v1/chat/completions"
 PASTA_PROJETO = Path(__file__).resolve().parent.parent
 ARQUIVO_CONFIG = PASTA_PROJETO / "config.toml"
+ARQUIVO_ENV = PASTA_PROJETO / ".env"
 CHAVE_DE_EXEMPLO = "sua_chave_aqui"
 ESFORCOS_VALIDOS = ("", "low", "medium", "high")
 NIVEIS_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR")
@@ -44,7 +45,15 @@ def carregar_configuracao(caminho=None):
 
 
 def ler_chave():
-    load_dotenv()
+    # Caminho fixo: sem ele, o python-dotenv também procura .env nas pastas acima do projeto
+    try:
+        load_dotenv(ARQUIVO_ENV)
+    except UnicodeDecodeError:
+        # Acontece com .env criado no PowerShell 5.1 com ">", que grava em UTF-16
+        raise ErroConfiguracao(
+            "O arquivo .env não está em UTF-8. Recrie-o com 'copy .env.example .env' e preencha a chave "
+            "no Bloco de Notas, ou salve-o com a codificação UTF-8."
+        ) from None
     chave = os.getenv("GROQ_API_KEY", "").strip()
     if not chave or chave == CHAVE_DE_EXEMPLO:
         raise ErroCredencial(
