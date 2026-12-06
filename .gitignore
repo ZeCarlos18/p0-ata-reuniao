@@ -7,3 +7,6 @@
 # Arquivos gerados pelo Python
 __pycache__/
 *.pyc
+
+# Logs de execução (gerados localmente)
+logs/

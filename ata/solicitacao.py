@@ -19,14 +19,17 @@ Se uma seção não tiver itens, escreva "- Nenhuma" abaixo do título.
 Se o texto recebido não for anotação de uma reunião, responda apenas {MARCADOR_FORA_DO_ESCOPO}."""
 
 
-def montar_solicitacao(anotacoes, modelo):
-    return {
-        "model": modelo,
+def montar_solicitacao(anotacoes, config):
+    corpo = {
+        "model": config.modelo,
         "messages": [
             {"role": "system", "content": INSTRUCOES},
             {"role": "user", "content": anotacoes},
         ],
-        "temperature": 0.2,
-        "max_completion_tokens": 2048,
-        "reasoning_effort": "low",
+        "temperature": config.temperatura,
+        "max_completion_tokens": config.max_tokens,
     }
+    # Modelos que não raciocinam recusam o parâmetro: só é enviado se configurado
+    if config.esforco_raciocinio:
+        corpo["reasoning_effort"] = config.esforco_raciocinio
+    return corpo

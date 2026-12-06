@@ -1,10 +1,12 @@
 """Captura e validação das anotações de reunião (terminal ou arquivo)."""
 
+import logging
+
 from ata.erros import EntradaInvalida
 
 PALAVRA_FIM = "FIM"
-# Cerca de 4 mil tokens: mantém a solicitação dentro do limite por minuto da conta gratuita
-LIMITE_CARACTERES = 15000
+
+log = logging.getLogger(__name__)
 
 
 def ler_do_terminal():
@@ -39,20 +41,22 @@ def ler_do_arquivo(caminho):
         ) from None
 
 
-def validar_anotacoes(texto):
+def validar_anotacoes(texto, limite_caracteres):
     texto = texto.strip()
     if not texto:
         raise EntradaInvalida("Nenhuma anotação foi informada. Escreva ou cole as anotações da reunião.")
-    if len(texto) > LIMITE_CARACTERES:
+    if len(texto) > limite_caracteres:
         raise EntradaInvalida(
-            f"As anotações têm {len(texto)} caracteres e o limite é {LIMITE_CARACTERES}. "
+            f"As anotações têm {len(texto)} caracteres e o limite é {limite_caracteres}. "
             "Divida o texto em partes menores."
         )
     return texto
 
 
-def obter_anotacoes(argumentos):
+def obter_anotacoes(argumentos, limite_caracteres):
     if len(argumentos) > 1:
         raise EntradaInvalida("Informe no máximo um arquivo. Uso: python main.py [arquivo.txt]")
-    texto = ler_do_arquivo(argumentos[0]) if argumentos else ler_do_terminal()
-    return validar_anotacoes(texto)
+    texto = validar_anotacoes(ler_do_arquivo(argumentos[0]) if argumentos else ler_do_terminal(), limite_caracteres)
+    # Só o tamanho é registrado: o texto tem nomes de pessoas
+    log.info("anotações recebidas | caracteres=%d | linhas=%d", len(texto), len(texto.splitlines()))
+    return texto
