@@ -7,10 +7,12 @@ from ata.erros import ErroAplicacao
 
 
 def main(argumentos):
+    saida.preparar_terminal()
     try:
         config = configuracao.carregar_configuracao()
         anotacoes = entrada.obter_anotacoes(argumentos)
         corpo = solicitacao.montar_solicitacao(anotacoes, config.modelo)
+        saida.informar("Gerando a ata, aguarde...")
         dados = cliente.chamar_modelo(corpo, config)
         ata = resposta.extrair_ata(dados)
     except ErroAplicacao as erro:

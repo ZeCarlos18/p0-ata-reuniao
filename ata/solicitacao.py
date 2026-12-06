@@ -1,6 +1,8 @@
 """Preparação da solicitação enviada ao modelo."""
 
-INSTRUCOES = """Você organiza anotações de reuniões de grupos de estudo e projetos em atas.
+MARCADOR_FORA_DO_ESCOPO = "FORA_DO_ESCOPO"
+
+INSTRUCOES = f"""Você organiza anotações de reuniões de grupos de estudo e projetos em atas.
 Use somente as informações presentes nas anotações. Nunca invente nomes, datas, prazos ou decisões.
 Responda exatamente neste formato, mantendo os três títulos:
 
@@ -13,7 +15,8 @@ TAREFAS
 PENDÊNCIAS
 - (assuntos que ficaram em aberto)
 
-Se uma seção não tiver itens, escreva "- Nenhuma" abaixo do título."""
+Se uma seção não tiver itens, escreva "- Nenhuma" abaixo do título.
+Se o texto recebido não for anotação de uma reunião, responda apenas {MARCADOR_FORA_DO_ESCOPO}."""
 
 
 def montar_solicitacao(anotacoes, modelo):
